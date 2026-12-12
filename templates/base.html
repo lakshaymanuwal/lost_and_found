@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost &amp; Found</title>
+<script>try{var t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fa;--sf:#fff;--ink:#101828;--mute:#667085;--line:#e1e5ee;--lost:#e8590c;--found:#0d9488;--acc:#3b5bdb;--glass:#f3f5faCC}
+[data-theme=dark]{--bg:#0b1020;--sf:#131a2e;--ink:#eef1f8;--mute:#98a2b3;--line:#243049;--acc:#7a93ff;--glass:#0b1020CC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:10px;height:66px}
+.brand{font-size:22px;font-weight:800;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--lost) 50%,var(--found) 50%);display:grid;place-items:center;color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 20px;background:var(--acc);color:#fff;font:700 15px "DM Sans",sans-serif;text-decoration:none;cursor:pointer}
+[data-theme=dark] .btn{color:#0b1020}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.icon-btn{width:42px;height:42px;padding:0;justify-content:center;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+input,select,textarea{font:inherit;color:inherit;background:var(--sf);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+label{display:block;font-weight:700;font-size:14px;margin:18px 0 6px}
+.hero{padding:56px 0 8px}.hero h1{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1.02;max-width:13em}
+.hero p{color:var(--mute);max-width:34em;margin:14px 0 0;font-size:18px}
+.stats{display:flex;gap:28px;margin:26px 0 0;flex-wrap:wrap}
+.stats b{display:block;font:800 34px "Bricolage Grotesque",sans-serif;line-height:1}.stats span{color:var(--mute);font-size:14px}
+.stats .l b{color:var(--lost)}.stats .f b{color:var(--found)}
+.search{position:relative;margin:28px 0 14px;display:flex;gap:10px}
+.search .i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.search input{padding:15px 16px 15px 46px;border-radius:14px;font-size:17px}
+.chips{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.chip{padding:8px 18px;border-radius:99px;border:1.5px solid var(--line);text-decoration:none;font-weight:700;font-size:14px;background:var(--sf)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding-bottom:70px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:border-color .15s}
+.card:hover{border-color:var(--acc)}
+.ph{position:relative;aspect-ratio:4/3;display:grid;place-items:center;color:#fff}
+.ph.lost{background:linear-gradient(135deg,#e8590c,#f59f00)}.ph.found{background:linear-gradient(135deg,#0d9488,#38bdf8)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph .i{width:44px;height:44px;opacity:.9}
+.badge{position:absolute;left:12px;top:12px;background:#000a;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;backdrop-filter:blur(6px)}
+.cb{padding:14px 16px 16px;border-top:2px dashed var(--line)}.cb h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.row{display:flex;gap:7px;align-items:center;color:var(--mute);font-size:14px;margin:3px 0}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:28px}
+.empty{text-align:center;color:var(--mute);padding:70px 0}
+.toasts{position:fixed;right:18px;bottom:18px;z-index:50;display:grid;gap:10px}
+.toast{background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:12px;font-weight:500;max-width:340px;box-shadow:0 8px 30px #0004}
+.toast.error{background:#c92a2a;color:#fff}
+@media(prefers-reduced-motion:no-preference){.toast{animation:up .25s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
+@media(max-width:560px){.panel{padding:20px}header .btn span{display:none}}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+  <a class="brand" href="{{ url_for('index') }}"><i><svg class="i"><use href="#search"/></svg></i>Lost &amp; Found</a>
+  <button class="btn icon-btn" id="theme" aria-label="Toggle dark mode"><svg class="i"><use href="#moon"/></svg></button>
+  <a class="btn" href="{{ url_for('report') }}"><svg class="i"><use href="#plus"/></svg><span>Post an item</span></a>
+</div></header>
+<main class="wrap">{% block content %}{% if empty %}<p class="empty">{{ empty }}</p>{% endif %}{% endblock %}</main>
+<div class="toasts" role="status">{% for c, m in get_flashed_messages(with_categories=true) %}<div class="toast {{ c }}">{{ m }}</div>{% endfor %}</div>
+<script>
+document.getElementById("theme").onclick=function(){var d=document.documentElement,n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("th",n)}catch(e){}};
+setTimeout(function(){document.querySelectorAll(".toast").forEach(function(t){t.remove()})},5500);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

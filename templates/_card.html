@@ -1,0 +1,8 @@
+{% macro card(it) %}
+<a class="card" href="{{ url_for('item', item_id=it.id) }}">
+  <div class="ph {{ it.kind }}">{% if it.photo_url %}<img src="{{ it.photo_url }}" alt="" loading="lazy">{% else %}<svg class="i"><use href="#box"/></svg>{% endif %}<span class="badge">{{ it.kind|capitalize }}</span></div>
+  <div class="cb"><h3>{{ it.title }}</h3>
+    <div class="row"><svg class="i"><use href="#pin"/></svg>{{ it.location or 'Location not given' }}</div>
+    <div class="row"><svg class="i"><use href="#clock"/></svg>{{ it.category|capitalize }}, {{ it.created_at|ago }}</div></div>
+</a>
+{% endmacro %}

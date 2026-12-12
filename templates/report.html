@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block head %}<style>
+.rep{display:grid;grid-template-columns:1fr 320px;gap:28px;margin:36px 0 70px;align-items:start}
+.rep h1{font-size:34px}.meta{color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seg input{position:absolute;opacity:0;width:0}
+.seg label{margin:0;text-align:center;padding:13px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.seg input:checked+label{color:#fff;border-color:transparent}
+.seg #k1:checked+label{background:var(--lost)}.seg #k2:checked+label{background:var(--found)}
+.seg input:focus-visible+label{outline:3px solid #4c8dff;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;cursor:pointer;color:var(--mute);margin:0;font-weight:500}
+.drop.over,.drop:hover{border-color:var(--acc);color:var(--ink)}.drop input{display:none}
+.side{position:sticky;top:90px}.side small{display:block;margin:0 0 10px;color:var(--mute);font-weight:700}
+@media(max-width:860px){.rep{grid-template-columns:1fr}.side{position:static;order:-1}}@media(max-width:560px){.two{grid-template-columns:1fr}}
+</style>{% endblock %}
+{% block content %}
+<div class="rep">
+<form class="panel" method="post" enctype="multipart/form-data">
+  <h1>Post an item</h1>
+  <p class="meta">You'll get a private link to close the post once the item is returned.</p>
+  <label>What happened?</label>
+  <div class="seg">
+    <div><input type="radio" id="k1" name="kind" value="lost" {{ 'checked' if f.get('kind','lost')=='lost' }}><label for="k1">I lost something</label></div>
+    <div><input type="radio" id="k2" name="kind" value="found" {{ 'checked' if f.get('kind')=='found' }}><label for="k2">I found something</label></div>
+  </div>
+  <label for="category">Category</label>
+  <select id="category" name="category">{% for c in cats %}<option value="{{ c }}" {{ 'selected' if f.get('category', 'other')==c }}>{{ c|capitalize }}</option>{% endfor %}</select>
+  <label for="title">Item name</label>
+  <input id="title" name="title" required maxlength="120" value="{{ f.get('title','') }}" placeholder="Black leather wallet">
+  <label for="description">Details</label>
+  <textarea id="description" name="description" rows="4" maxlength="1000" placeholder="Colour, brand, marks, what was inside">{{ f.get('description','') }}</textarea>
+  <div class="two">
+    <div><label for="location">Where</label><input id="location" name="location" maxlength="160" value="{{ f.get('location','') }}" placeholder="Central Park gate 2"></div>
+    <div><label for="event_date">When</label><input id="event_date" type="date" name="event_date" value="{{ f.get('event_date','') }}"></div>
+  </div>
+  <label for="contact">Your contact (private, never shown publicly)</label>
+  <input id="contact" name="contact" required maxlength="160" value="{{ f.get('contact','') }}" placeholder="Phone number or email">
+  <label for="photo">Photo (optional)</label>
+  <label class="drop" id="drop" for="photo"><svg class="i" style="width:28px;height:28px"><use href="#img"/></svg><span id="dtxt">Drop a photo here or click to choose (JPG, PNG, WebP, up to 4 MB)</span>
+    <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  <p style="margin-top:26px;display:flex;gap:10px"><button class="btn" type="submit">Publish post</button><a class="btn ghost" href="{{ url_for('index') }}">Cancel</a></p>
+</form>
+<aside class="side"><small>Live preview</small>
+  <div class="card" style="pointer-events:none">
+    <div class="ph lost" id="pph"><img id="pimg" alt="" hidden><svg class="i" id="pico"><use href="#box"/></svg><span class="badge" id="pbadge">Lost</span></div>
+    <div class="cb"><h3 id="ptitle">Item name</h3>
+      <div class="row"><svg class="i"><use href="#pin"/></svg><span id="ploc">Location</span></div>
+      <div class="row"><svg class="i"><use href="#clock"/></svg>just now</div></div>
+  </div>
+</aside>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+var $=function(i){return document.getElementById(i)},ph=$("pph");
+function sync(){var k=document.querySelector("[name=kind]:checked").value;ph.className="ph "+k;$("pbadge").textContent=k==="lost"?"Lost":"Found";
+$("ptitle").textContent=$("title").value||"Item name";$("ploc").textContent=$("location").value||"Location"}
+document.querySelectorAll("input,textarea").forEach(function(e){e.addEventListener("input",sync)});sync();
+function show(f){if(!f)return;$("pimg").src=URL.createObjectURL(f);$("pimg").hidden=false;$("pico").style.display="none";$("dtxt").textContent=f.name}
+$("photo").onchange=function(){show(this.files[0])};
+var d=$("drop");["dragenter","dragover"].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.add("over")})});
+["dragleave","drop"].forEach(function(e){d.addEventListener(e,function(){d.classList.remove("over")})});
+d.addEventListener("drop",function(ev){ev.preventDefault();if(ev.dataTransfer.files.length){$("photo").files=ev.dataTransfer.files;show($("photo").files[0])}});
+</script>{% endblock %}

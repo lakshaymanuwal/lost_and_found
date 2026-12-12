@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block head %}<style>
+.det{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;margin:36px 0 70px;align-items:start}
+.det .ph{border-radius:20px;overflow:hidden;aspect-ratio:4/3}.det h1{font-size:clamp(28px,4vw,40px);margin:10px 0 12px}
+.kv{display:grid;gap:10px;margin:18px 0}.kv .row{font-size:16px;color:var(--ink)}.kv .i{color:var(--mute)}
+.contact{border:1.5px dashed var(--line);border-radius:14px;padding:16px;margin-top:20px}
+.contact b{font-size:18px;word-break:break-all}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.done{background:#0d948822;color:var(--found);padding:14px 16px;border-radius:12px;font-weight:700;margin-top:18px}
+.pill{display:inline-block;color:#fff;border-radius:99px;padding:3px 14px;font-weight:700;font-size:14px}.pill.lost{background:var(--lost)}.pill.found{background:var(--found)}
+@media(max-width:860px){.det{grid-template-columns:1fr}}
+</style>{% endblock %}
+{% block content %}
+<article class="det">
+  <div class="ph {{ it.kind }}">{% if it.photo_url %}<img src="{{ it.photo_url }}" alt="{{ it.title }}">{% else %}<svg class="i"><use href="#box"/></svg>{% endif %}</div>
+  <div class="panel">
+    <span class="pill {{ it.kind }}">{{ it.kind|capitalize }}</span>
+    <h1>{{ it.title }}</h1>
+    <div class="kv">
+      <div class="row"><svg class="i"><use href="#box"/></svg>{{ it.category|capitalize }}</div>
+      <div class="row"><svg class="i"><use href="#pin"/></svg>{{ it.location or 'Location not given' }}</div>
+      <div class="row"><svg class="i"><use href="#clock"/></svg>{% if it.event_date %}{{ it.event_date }}, {% endif %}posted {{ it.created_at|ago }}</div>
+    </div>
+    {% if it.description %}<p>{{ it.description }}</p>{% endif %}
+    {% if it.status == 'resolved' %}<div class="done">This item has been returned.</div>
+    {% else %}
+    <form class="contact" method="post" action="{{ url_for('claim', item_id=it.id) }}">
+      <b>{{ 'Think this is yours?' if it.kind=='found' else 'Have you seen it?' }}</b>
+      <label for="cn">Your name</label><input id="cn" name="name" maxlength="80" required>
+      <label for="cc">Your contact</label><input id="cc" name="contact" maxlength="160" required placeholder="Phone or email">
+      <label for="cm">Message</label><textarea id="cm" name="message" rows="3" maxlength="800" required placeholder="Describe something only the owner would know"></textarea>
+      <input name="website" tabindex="-1" autocomplete="off" style="display:none">
+      <div class="acts"><button class="btn" type="submit">Send message</button></div>
+    </form>
+    {% endif %}
+    <div class="acts"><button class="btn ghost" id="share" type="button"><svg class="i"><use href="#share"/></svg>Share</button><a class="btn ghost" href="{{ url_for('index') }}">All posts</a></div>
+    {% if can_close and it.status != 'resolved' %}
+    <form method="post" action="{{ url_for('resolve', item_id=it.id) }}" style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
+      <p class="row" style="color:var(--mute)">{% if new %}Bookmark this page: only you can close the post from here.{% else %}This is your post.{% endif %}</p>
+      <input type="hidden" name="key" value="{{ key }}"><button class="btn" type="submit">Mark as returned</button></form>
+    {% endif %}
+  </div>
+</article>
+{% if can_close %}<section class="panel" style="margin-bottom:28px"><h2>Messages ({{ claims|length }})</h2>
+  {% for c in claims %}<div class="contact"><b>{{ c.name }}</b> <span class="row">{{ c.created_at|ago }}</span><p>{{ c.message }}</p><span class="row">Reach them at <b style="font-size:16px">{{ c.contact }}</b></span></div>
+  {% else %}<p class="row">No messages yet. Come back to this same link later.</p>{% endfor %}</section>{% endif %}
+{% if matches %}<section style="margin-bottom:70px"><h2 style="margin-bottom:16px">Possible matches</h2><div class="grid" style="padding-bottom:0">{% for m in matches %}{{ card(m) }}{% endfor %}</div></section>{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+var r=document.getElementById("reveal");
+if(r){r.onclick=function(){document.getElementById("ct").hidden=false;document.getElementById("copy").hidden=false;r.hidden=true};
+document.getElementById("copy").onclick=function(){navigator.clipboard.writeText(document.getElementById("ct").textContent);this.lastChild.textContent="Copied"}}
+document.getElementById("share").onclick=function(){var u=location.origin+location.pathname;
+if(navigator.share){navigator.share({title:document.title,url:u})}else{navigator.clipboard.writeText(u);this.lastChild.textContent="Link copied"}};
+</script>{% endblock %}

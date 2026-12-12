@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block head %}<style>.search{flex-wrap:wrap}.search input[type=search]{flex:1 1 220px;width:auto}.search select{width:auto}
+.pager{display:flex;justify-content:center;gap:10px;padding-bottom:70px}</style>{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find what you lost. Return what you found.</h1>
+  <p>Search open posts or post your own. No account needed.</p>
+  <div class="stats">
+    <div class="l"><b>{{ stats.lost }}</b><span>still missing</span></div>
+    <div class="f"><b>{{ stats.found }}</b><span>waiting for an owner</span></div>
+    <div><b>{{ stats.returned }}</b><span>returned home</span></div>
+  </div>
+</section>
+<form class="search" method="get">
+  <svg class="i"><use href="#search"/></svg>
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by item, place or detail" aria-label="Search">
+  {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+  <select name="cat" aria-label="Category" onchange="this.form.submit()"><option value="">All categories</option>{% for c in cats %}<option value="{{ c }}" {{ 'selected' if c==cat }}>{{ c|capitalize }}</option>{% endfor %}</select>
+  <select name="sort" aria-label="Sort" onchange="this.form.submit()"><option value="">Newest first</option><option value="old" {{ 'selected' if sort }}>Oldest first</option></select>
+  <button class="btn" type="submit">Search</button>
+</form>
+<nav class="chips" aria-label="Filter">
+  <a class="chip {{ 'on' if not kind }}" href="{{ url_for('index', q=q, cat=cat, sort=sort) }}">All</a>
+  <a class="chip {{ 'on' if kind=='lost' }}" href="{{ url_for('index', q=q, cat=cat, sort=sort, kind='lost') }}">Lost</a>
+  <a class="chip {{ 'on' if kind=='found' }}" href="{{ url_for('index', q=q, cat=cat, sort=sort, kind='found') }}">Found</a>
+</nav>
+{% if items %}<div class="grid" style="padding-bottom:30px">{% for it in items %}{{ card(it) }}{% endfor %}</div>
+<div class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="{{ url_for('index', q=q, kind=kind, cat=cat, sort=sort, page=page-1) }}">Previous</a>{% endif %}
+  {% if more %}<a class="btn ghost" href="{{ url_for('index', q=q, kind=kind, cat=cat, sort=sort, page=page+1) }}">Next</a>{% endif %}
+</div>
+{% else %}<p class="empty">Nothing matches yet. <a href="{{ url_for('report') }}">Post the first item.</a></p>{% endif %}
+{% endblock %}
