@@ -13,6 +13,8 @@
 ## 3. Deploy to Vercel
 1. Push this folder to a GitHub repo (`.env` is git-ignored).
 2. vercel.com -> Add New Project -> import the repo (Vercel detects Flask automatically).
-3. Add the env vars `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SECRET_KEY` -> Deploy.
+3. Add the env vars `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SECRET_KEY`, `ADMIN_PASSWORD` -> Deploy.
 
 The service_role key stays on the server only. Never put it in a template or commit it.
+
+Admin panel: open `/admin` and sign in with `ADMIN_PASSWORD`.
